@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,8 @@ from app.schemas.auth import (
 )
 from app.services.auth import authenticate_user
 from app.services.user import UserExistsError, create_user
+
+_LOGIN_CACHE_HEADERS = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 
 router = APIRouter(
     prefix="/auth",
@@ -54,6 +56,7 @@ def register_user(
     },
 )
 def login_user(
+    response: Response,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
 ) -> TokenResponse:
@@ -62,7 +65,8 @@ def login_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password",
-            headers={"WWW-Authenticate": "Bearer"},
+            headers={"WWW-Authenticate": "Bearer", **_LOGIN_CACHE_HEADERS},
         )
 
+    response.headers.update(_LOGIN_CACHE_HEADERS)
     return TokenResponse(access_token=create_access_token(form_data.username))

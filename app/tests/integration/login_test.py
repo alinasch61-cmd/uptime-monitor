@@ -20,6 +20,8 @@ def test_registered_user_can_log_in(
     response = client.post("/auth/login", data=registered_user)
 
     assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Pragma"] == "no-cache"
     body = response.json()
     assert body["token_type"] == "bearer"
     assert isinstance(body["access_token"], str)
@@ -27,6 +29,8 @@ def test_registered_user_can_log_in(
     payload = decode_access_token(body["access_token"])
     assert payload["sub"] == registered_user["username"]
     assert payload["exp"] > datetime.now(UTC).timestamp()
+    assert payload["iss"] == "uptime-monitor"
+    assert payload["aud"] == "uptime-monitor"
 
 
 @pytest.mark.parametrize(
@@ -49,6 +53,8 @@ def test_log_in_with_wrong_credentials(
     response = client.post("/auth/login", data=credentials)
 
     assert response.status_code == 401
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Pragma"] == "no-cache"
     assert response.json() == {"detail": "Invalid username or password"}
     assert response.headers["WWW-Authenticate"] == "Bearer"
     assert "access_token" not in response.json()

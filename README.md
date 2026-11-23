@@ -81,6 +81,8 @@ RQ_REDIS_URL=redis://redis:6379/0
 ```
 
 Generate a signing key, for example, with `openssl rand -hex 32`.
+`SECRET_KEY` must contain at least 32 characters. `ACCESS_TOKEN_EXPIRES_MINUTES`
+must be an integer from 1 to 60.
 Keep `.env` private; it is excluded from Git and the Docker build context.
 If your database credentials contain URL-special characters, percent-encode them in `DATABASE_URL`.
 The `postgres` and `redis` hostnames refer to services inside the Compose network.

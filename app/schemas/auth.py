@@ -2,8 +2,8 @@ from pydantic import BaseModel, Field
 
 
 class RegisterRequest(BaseModel):
-    username: str = Field(min_length=3)
-    password: str = Field(min_length=3)
+    username: str = Field(min_length=5)
+    password: str = Field(min_length=8)
 
 
 class TokenResponse(BaseModel):

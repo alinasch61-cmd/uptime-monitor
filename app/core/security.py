@@ -26,11 +26,15 @@ def verify_password_hash(plain_password: str, hashed_password: str) -> bool:
 
 DUMMY_HASH = get_password_hash("fakepassword")
 _JWT_ALGORITHM = "HS256"
+_JWT_ISSUER = "uptime-monitor"
+_JWT_AUDIENCE = "uptime-monitor"
 
 
 def create_access_token(username: str) -> str:
     token_data = {
         "sub": username,
+        "iss": _JWT_ISSUER,
+        "aud": _JWT_AUDIENCE,
         "exp": datetime.now(tz=UTC)
         + timedelta(minutes=settings.access_token_expires_minutes),
     }
@@ -41,9 +45,14 @@ def create_access_token(username: str) -> str:
 def decode_access_token(token: str) -> dict[str, Any]:
     try:
         decoded_token = jwt.decode(
-            token, settings.secret_key, algorithms=_JWT_ALGORITHM
+            token,
+            settings.secret_key,
+            algorithms=[_JWT_ALGORITHM],
+            issuer=_JWT_ISSUER,
+            audience=_JWT_AUDIENCE,
+            options={"require": ["exp", "iss", "aud"], "strict_aud": True},
         )
-    except jwt.InvalidTokenError:
+    except jwt.InvalidTokenError, TypeError, OverflowError:
         raise InvalidTokenError
 
     return decoded_token
